@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Phone Price Predictor</title>
+  <style>
+    body { font-family: Arial; background: #f2f2f2; }
+    .box {
+      width: 520px;
+      margin: 30px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 8px;
+      margin: 6px 0;
+    }
+    button {
+      background: black;
+      color: white;
+      cursor: pointer;
+    }
+    #result {
+      text-align: center;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+
+<body>
+<div class="box">
+  <h2>Phone Price Prediction</h2>
+
+  <input id="spec_score" placeholder="spec_score">
+  <input id="ram" placeholder="ram (GB)">
+  <input id="storage" placeholder="storage (GB)">
+  <input id="ppi" placeholder="ppi">
+
+  <label>5G Support</label>
+  <select id="fiveg">
+    <option value="1">Yes</option>
+    <option value="0">No</option>
+  </select>
+
+  <input id="refresh_rate" placeholder="refresh_rate (Hz)">
+  <input id="screen_size" placeholder="screen_size (inches)">
+  <input id="front_primary" placeholder="front_primary (MP)">
+  <input id="rear_primary" placeholder="rear_primary (MP)">
+  <input id="rear_cameras" placeholder="rear_cameras">
+
+  <label>Operating System</label>
+  <select id="os">
+    <option value="0">Android</option>
+    <option value="1">iOS</option>
+    <option value="2">Other</option>
+    <option value="3">Windows</option>
+  </select>
+
+  <input id="cpu_cores" placeholder="cpu_cores">
+  <input id="front_cameras" placeholder="front_cameras">
+  <input id="battery" placeholder="battery (mAh)">
+
+  <label>CPU Brand</label>
+  <select id="cpu_brand">
+    <option value="0">Apple</option>
+    <option value="1">Exynos</option>
+    <option value="2">Google</option>
+    <option value="3">Helio</option>
+    <option value="4">Intel</option>
+    <option value="5">Kirin</option>
+    <option value="6">MediaTek</option>
+    <option value="7">Qualcomm</option>
+    <option value="8">Samsung</option>
+    <option value="9">Snapdragon</option>
+    <option value="10">Unisoc</option>
+  </select>
+
+  <button onclick="predict()">Predict Price</button>
+
+  <div id="result"></div>
+</div>
+
+<script>
+function predict() {
+  const data = {
+    spec_score: +spec_score.value,
+    ram: +ram.value,
+    storage: +storage.value,
+    ppi: +ppi.value,
+    "5g": +fiveg.value,
+    refresh_rate: +refresh_rate.value,
+    screen_size: +screen_size.value,
+    front_primary: +front_primary.value,
+    rear_primary: +rear_primary.value,
+    rear_cameras: +rear_cameras.value,
+    os: +os.value,
+    cpu_cores: +cpu_cores.value,
+    front_cameras: +front_cameras.value,
+    battery: +battery.value,
+    cpu_brand: +cpu_brand.value
+  };
+
+  fetch("/predict", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(data)
+  })
+  .then(res => res.json())
+  .then(out => {
+    if (out.error) {
+      result.innerText = out.error;
+    } else {
+      result.innerText = "Predicted Price: ₹ " + out.predicted_price;
+    }
+  })
+  .catch(() => {
+    result.innerText = "Prediction error";
+  });
+}
+</script>
+</body>
+</html>
+
